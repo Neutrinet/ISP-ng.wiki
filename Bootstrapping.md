@@ -17,9 +17,13 @@ mvn clean install
 
 To easily get started developing and testing with live OpenVPN instances, a handy VM is supplied containing a few instances with a production-like config and self-signed certificates. 
 
-1. Download the development VM [here](https://files.seriouscat.net/). This will take a considerable time to complete, so hit play on a Beyoncé record and be fabulous while waiting in front of your computer. Or continue with the next steps.
+1. Download the development VM [here](https://files.seriouscat.net/) (user:neutrinet, password:password). This will take a considerable time to complete, so hit play on a Beyoncé record and be fabulous while waiting in front of your computer. Or continue with the next steps.
 2. Download the CA certificates used by the VM and starter config for use with ISPng [here](). These files are not tracked by git, it's easiest to just move 'em into the ISP-ng folder
 3. Congrats, the boring part is over. Now, you need to initialize ISPng. Do this by executing following command
+
+The bootstrap command will create two things:
+- A bootstrap user, email: boot@strap.be, password: password, which you can use to generate unlock keys for creating your own account and in the process checking if everything functions as expected
+- It will add the dev range used by the OpenVPN instances (192.168.221.0 and fd01:2345::/36)
 
 ```shell
 cd /to/ISP-ng
