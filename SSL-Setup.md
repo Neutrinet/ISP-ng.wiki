@@ -2,7 +2,7 @@ As the API server is SSL-only, you need to create and import your certificate (s
 
 ## Keystore generation
 
-`cat GandiStandardSSLCA.pem certificate.pem certificate.key > keypair_with_intermediate.pem # Gandi intermediate needs to be included in the cert chain for Firefox, otherwise it goes bananas saying "sec_unkown_issuer"`
+`cat GandiStandardSSLCA.pem certificate.pem certificate.key > keypair_with_intermediate.pem` # Gandi intermediate needs to be included in the cert chain for Firefox, otherwise it goes bananas saying "sec_unkown_issuer"
 
 `openssl pkcs12 -export -in keypair_with_intermediate.pem -out server.p12 -name "vpn.neutrinet.be" # convert to PKCS12`
 
