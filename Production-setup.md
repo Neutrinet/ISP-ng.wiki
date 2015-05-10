@@ -21,6 +21,8 @@ Next, same exercise, but for the API cert and key:
 
 You can find a template config below, which is used in production at Neutrinet. It requires some additional files, which are to be shared by all your VPN instances. You can find those below.
 
+If you want to run multiple OpenVPN instances, e.g. at multiple port and/or varying between TCP and UDP, change the management port number per instance so that they are unique. ISPng can handle multiple OpenVPN instances, but needs to be able to connect all of them via their management interface.
+
 <pre>
 # Allow scripts to be called from OpenVPN
 script-security 3
@@ -188,8 +190,63 @@ verb 3
 ;mute 20
 </pre>
 
+learn-IP.sh script:
+<pre>
+#!/bin/bash
+
+##
+# learn-address script which allow
+# OpenVPN to run on both TCP and UDP
+# with the same range of address on both
+# protocol.
+#
+# wannes@neutrinet.be -- 2014
+# tgouverneur -- 2014
+##
+
+if [ $# -lt 2 ]; then
+  exit 0;
+fi
+action=$1;
+addr=$2;
+
+case ${action} in
+    add)
+        # Make sure if where route is added is up
+	/usr/bin/sudo /sbin/ip link set dev ${dev} up
+
+	v6shorthand="::";
+
+	logger "[VPN] Deleting addr ${addr}" >> /tmp/learn.log
+        if [[ $addr =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]
+	then
+		/usr/bin/sudo /sbin/ip route del ${addr}/32;
+	else
+		/usr/bin/sudo /sbin/ip -6 route del ${addr};
+	fi
+
+        logger "[VPN] Adding addr ${addr} -> ${dev}" >> /tmp/learn.log
+
+	if [[ $addr =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]
+	then
+		/usr/bin/sudo /sbin/ip route add ${addr}/32 dev ${dev};
+	else
+        	/usr/bin/sudo /sbin/ip -6 route add ${addr} dev ${dev};
+	fi
+    ;;
+    delete)
+        # Actually do nothing, it will be removed next time the client connects
+        # to any of the instances.
+    ;;
+    *)
+    ;;
+esac
+
+exit 0;
+</pre>
+
 > If you want to allow smartcards (e.g. the Belgian eID), you will have to include the root CA's of said entities to your CA.crt, by simply concatenating all the BASE64-armored files -- called [CA stacking](https://community.openvpn.net/openvpn/wiki/Using_Certificate_Chains).
 
 ## Finishing touches
 
-If ISPng works well, you probably want it to be started automatically at boot. As we aim to please, you can find a SystemD service definition file here, along with simple instructions on how to activate it. If you don't run SystemD because of things, we'd appreciate it if you could help us make a decent script for SysV and/or Upstart. But it'll probably be a lot simpler to use SysD.
+If ISPng works well, you probably want it to be started automatically at boot. As we aim to please, you can find a SystemD service definition file [here](https://github.com/Neutrinet/ISP-ng/tree/master/systemd), along with simple instructions on how to activate it. If you don't run SystemD because of things, we'd appreciate it if you could help us make a decent script for SysV and/or Upstart. But it'll probably be a lot simpler to use SysD.
