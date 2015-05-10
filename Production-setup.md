@@ -249,4 +249,4 @@ exit 0;
 
 ## Finishing touches
 
-If ISPng works well, you probably want it to be started automatically at boot. As we aim to please, you can find a SystemD service definition file [here](https://github.com/Neutrinet/ISP-ng/tree/master/systemd), along with simple instructions on how to activate it. If you don't run SystemD because of things, we'd appreciate it if you could help us make a decent script for SysV and/or Upstart. But it'll probably be a lot simpler to use SysD.
+If ISPng works well, you probably want it to be started automatically at boot. As we aim to please, you can find a systemd service definition file [here](https://github.com/Neutrinet/ISP-ng/tree/master/systemd), along with simple instructions on how to activate it. If you don't run systemd because of things, we'd appreciate it if you could help us make a decent script for SysV and/or Upstart. But it'll probably be a lot simpler to use sysD.
