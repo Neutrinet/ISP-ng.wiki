@@ -14,8 +14,13 @@ This guide assumes you have done the following:
 ### Keypair config
 
 At first, we'll import your CA cert and key into a Java keystore. You can use following commands to do exactly that:
+<pre>
+# Combine everything
+openssl pkcs12 -export -in keypair.pem -out server.p12 -name "ca" # convert to PKCS12
 
+# Convert .p12 into keystore
 keytool -importkeystore -deststorepass <pwd> -destkeypass <pwd> -destkeystore neutrinet.keystore -srckeystore server.p12 -srcstoretype PKCS12 -srcstorepass <p12 export pwd> -alias vpn.neutrinet.be # import into keystore
+</pre>
 
 [Next, same exercise, but for the API cert and key](https://github.com/Neutrinet/ISP-ng/wiki/SSL-Setup).
 
