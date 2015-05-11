@@ -272,7 +272,7 @@ zookeeper.connectionString = 127.0.0.1:2181
 
 # OpenVPN management channel
 # Dot-colon separated pairs of OpenVPN instances mgmt ports
-openvpn.instances=<host:mgmtport>;<host:mgmtport>;...
+openvpn.instances=[host:mgmtport];[host:mgmtport];...
 # Use IP addresses
 # e.g. 80.161.87.0
 openvpn.network.4=
