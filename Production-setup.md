@@ -15,7 +15,9 @@ This guide assumes you have done the following:
 
 At first, we'll import your CA cert and key into a Java keystore. You can use following commands to do exactly that:
 
-Next, same exercise, but for the API cert and key:
+keytool -importkeystore -deststorepass <pwd> -destkeypass <pwd> -destkeystore neutrinet.keystore -srckeystore server.p12 -srcstoretype PKCS12 -srcstorepass <p12 export pwd> -alias vpn.neutrinet.be # import into keystore
+
+[Next, same exercise, but for the API cert and key](https://github.com/Neutrinet/ISP-ng/wiki/SSL-Setup).
 
 ### OpenVPN config
 
