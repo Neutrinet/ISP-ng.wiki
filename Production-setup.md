@@ -6,7 +6,7 @@ This guide assumes you have done the following:
 
 1. Have a Debian-based instance ready (Debian 8 'Jessie' or higher, Ubuntu 15.04 or higher)
 2. Create a CA certificate, which will only be used to sign the client certificates, as to establish mutual trust upon connection.
-3. Have a range of public IPs which can be routed through your host (as a friendly reminder, take a look at [BCP-38 to make sure you don't open up your network too much).
+3. Have a range of public IPs which can be routed through your host (as a friendly reminder, take a look at [BCP-38](https://tools.ietf.org/html/bcp38) to make sure you don't open up your network too much).
 4. Decided on a public IP to use for ISPng, on which it will serve its API, and if wanted, related frontends.
 5. Have a keypair (self-signed or signed by a trusted CA) for the API, as it's served HTTPS only. That is to say, you can run it via HTTP but then we will come and steal all your data and make your server [explode](http://plaintext.is.so.bad/api/explode?nuke=yes). You have been warned.
 
@@ -22,6 +22,8 @@ Next, same exercise, but for the API cert and key:
 You can find a template config below, which is used in production at Neutrinet. It requires some additional files, which are to be shared by all your VPN instances. You can find those below.
 
 If you want to run multiple OpenVPN instances, e.g. at multiple port and/or varying between TCP and UDP, change the management port number per instance so that they are unique. ISPng can handle multiple OpenVPN instances, but needs to be able to connect all of them via their management interface.
+
+It is also recommended to assign a different tun interface by hand, instead of having OpenVPN auto-assign them.
 
 <pre>
 # Allow scripts to be called from OpenVPN
@@ -246,6 +248,108 @@ exit 0;
 </pre>
 
 > If you want to allow smartcards (e.g. the Belgian eID), you will have to include the root CA's of said entities to your CA.crt, by simply concatenating all the BASE64-armored files -- called [CA stacking](https://community.openvpn.net/openvpn/wiki/Using_Certificate_Chains).
+
+### ISPng config
+
+After you've confirmed all the OpenVPN instances are up, and each listening on their respective management port, it is time to bring ISPng into the mix.
+
+Below is an annotated version of the [template](https://github.com/Neutrinet/ISP-ng/blob/master/config.properties.default) that ships with ISPng:
+
+<pre>
+# DB 
+# URI is mandatory. Tip: do not run your production DB on SQLite, because migrating it to PostgreSQL/MySQL is a bitch.
+db.uri=jdbc:sqlite:test.db
+# User and password when required, optional
+db.user=
+db.password=
+
+# Settings store
+# Contains a json file per user with some additional settings. These aren't store in the DB because the schema is not defined
+settings.dir=usercfg
+# Zookeeper
+# If you installed zookeeper on the same machine, you'll want this address. Change if not.
+zookeeper.connectionString = 127.0.0.1:2181
+
+# OpenVPN management channel
+# Dot-colon separated pairs of OpenVPN instances mgmt ports
+openvpn.instances=<host:mgmtport>;<host:mgmtport>;...
+# Use IP addresses
+# e.g. 80.161.87.0
+openvpn.network.4=
+openvpn.netmask.4=255.255.255.0
+# IP address of the OpenVPN host in the range
+openvpn.localip.4=
+# Client connectivity checks
+openvpn.ping=10
+openvpn.pingRestart=60
+# Use DNS name
+# Values below will be used in the OpenVPN configs
+openvpn.publicaddress=
+openvpn.publicport=1194
+# VPN client cfg
+vpn.maxIPv4LeaseAmount=1
+# RFC 3177
+vpn.ipv6.pool.minAllocPrefix=48
+# RFC 6177
+vpn.ipv6.pool.defaultAllocPrefix=56
+# Same as with v4, but this is only for the interconnect IPs
+vpn.ipv6.network=
+vpn.ipv6.prefix=64
+vpn.ipv6.localip=
+# Pool in which all the assignable v6 subnets are present
+vpn.ipv6.pool.subnet=
+
+# Service endpoint
+jetty.hostname=
+jetty.port=8443
+jetty.keyStore=keystore
+jetty.keyStorePassword=password
+# Public endpoint
+service.hostname=
+service.port=443
+
+# Mail
+# Used to mail registration confirmations
+smtp.server=
+smtp.user=
+smtp.password=
+
+# Mailing settings
+# You can set your own pretty mail header in the HTML mails
+mail.headerImageURL = 
+mail.headerImageAlt =
+# Mail address used by your organization for user mgmt, mails will be sent from this address
+userManagement.emailAddress=
+
+# Security
+# Location of the OpenVPN CA certificate:
+ca.crt = 
+# Passwords used during creation of the keystore and key
+ca.keyStore = 
+ca.keyStorePassword = 
+ca.keyPassword = 
+# Directory in which all built-in CA related files will be stored
+ca.storeDir = ca
+
+# Logging
+log.file = /var/log/ispng/vpn.log
+
+# Auth
+# User ids of the users that have admin access
+# Currently, there is no RBAC, so take care
+users.admin=
+# e.g. Billy user, if using Billy
+users.service=
+
+# DNS builder
+# If you use the reverse DNS zone builder, you'll want to change this
+dns.zone.rev-ipv4=0.0.0.in-addr.arpa.
+
+# External systems (all optional)
+billing.api.uri = http://
+sentry.api.dsn =
+monitoring.opentsdb.uri=http://<opentsdb address>:4242/api/put
+</pre>
 
 ## Finishing touches
 
