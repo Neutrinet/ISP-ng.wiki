@@ -6,4 +6,6 @@ As the API server is SSL-only, you need to create and import your certificate (s
 
 `openssl pkcs12 -export -in keypair_with_intermediate.pem -out server.p12 -name "vpn.neutrinet.be" # convert to PKCS12`
 
+Set export password, use this in the following step
+
 `keytool -importkeystore -deststorepass <pwd> -destkeypass <pwd> -destkeystore neutrinet.keystore -srckeystore server.p12 -srcstoretype PKCS12 -srcstorepass <p12 export pwd> -alias vpn.neutrinet.be # import into keystore`
